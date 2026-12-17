@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>💌 رسالة لروام</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI',sans-serif;
+  min-height:100vh;
+  background:linear-gradient(180deg,#ffd6e8 0%,#ffc2dc 50%,#ffb3d1 100%);
+  overflow:hidden;
+  color:#5a2a45;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+/* خلفية متطايرة */
+.floating{position:fixed;pointer-events:none;font-size:26px;animation:floatUp linear infinite;opacity:.85;z-index:1}
+@keyframes floatUp{
+  0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+  10%{opacity:.85}
+  100%{transform:translateY(-10vh) rotate(360deg);opacity:0}
+}
+
+/* الظرف المغلق */
+.envelope{
+  position:relative;z-index:10;
+  width:280px;height:190px;
+  background:linear-gradient(135deg,#ff8fb8,#ff5fa0);
+  border-radius:12px;
+  box-shadow:0 14px 40px rgba(200,50,120,.5);
+  cursor:pointer;
+  transition:transform .3s, box-shadow .3s;
+  animation:wiggle 2.5s ease-in-out infinite;
+  display:flex;align-items:center;justify-content:center;
+}
+.envelope:hover{transform:scale(1.05);box-shadow:0 18px 50px rgba(200,50,120,.7)}
+@keyframes wiggle{
+  0%,100%{transform:rotate(0deg)}
+  25%{transform:rotate(-3deg)}
+  75%{transform:rotate(3deg)}
+}
+.envelope::before{
+  content:"";position:absolute;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(135deg,transparent 49%,#ff4d8a 50%);
+  border-radius:12px;pointer-events:none;
+}
+.envelope::after{
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:60%;
+  background:#ff3d85;border-radius:0 0 12px 12px;pointer-events:none;
+}
+.envelope .seal{
+  position:relative;z-index:2;
+  width:60px;height:60px;border-radius:50%;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:30px;box-shadow:0 4px 10px rgba(0,0,0,.25);
+  animation:pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+.hint{
+  position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+  color:#fff;font-size:16px;font-weight:bold;
+  text-shadow:0 2px 8px rgba(200,50,120,.8);
+  animation:blink 1.5s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* الرسالة المفتوحة */
+.letter{
+  position:fixed;inset:0;
+  background:rgba(255,200,220,.95);
+  display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+  z-index:50;
+  animation:fadeIn .5s;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.letter.show{display:flex}
+
+.letterCard{
+  background:#fff;
+  max-width:520px;width:100%;
+  max-height:88vh;overflow-y:auto;
+  border-radius:24px;
+  padding:28px 22px;
+  box-shadow:0 20px 60px rgba(180,40,110,.4);
+  border:3px solid #ff9bc2;
+  text-align:center;
+  animation:popIn .6s cubic-bezier(.3,1.4,.5,1);
+}
+@keyframes popIn{
+  from{transform:scale(.5) rotate(-10deg);opacity:0}
+  to{transform:scale(1) rotate(0);opacity:1}
+}
+
+.letterCard h1{
+  color:#d63384;font-size:26px;margin-bottom:6px;
+  text-shadow:0 2px 6px rgba(255,150,200,.5);
+}
+.letterCard h2{
+  color:#ff4d8a;font-size:20px;margin-bottom:16px;
+}
+.letterCard p{
+  font-size:16px;line-height:1.9;color:#6b2d4e;
+  margin-bottom:12px;
+}
+.letterCard .emojiLine{font-size:26px;margin:10px 0;letter-spacing:6px}
+.letterCard .name{color:#e91e63;font-weight:bold;font-size:18px}
+
+/* زر إغلاق */
+.closeBtn{
+  margin-top:14px;
+  padding:10px 24px;font-size:15px;font-weight:bold;
+  background:linear-gradient(135deg,#ff6fa8,#ff3d8b);
+  color:#fff;border:none;border-radius:24px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(255,60,140,.4);
+}
+.closeBtn:hover{transform:scale(1.05)}
+
+/* زر الموسيقى */
+#musicBtn{
+  position:fixed;top:14px;left:14px;z-index:200;
+  width:48px;height:48px;border-radius:50%;
+  background:#fff;border:2px solid #ff6fa8;font-size:22px;
+  cursor:pointer;box-shadow:0 4px 12px rgba(200,50,120,.35);
+}
+
+/* جزيئات متطايرة إضافية */
+.sparkle{position:fixed;pointer-events:none;font-size:20px;animation:sparkle 1.2s ease-out forwards;z-index:60}
+@keyframes sparkle{
+  0%{transform:scale(0) translate(0,0);opacity:1}
+  100%{transform:scale(1.5) translate(var(--dx),var(--dy));opacity:0}
+}
+</style>
+</head>
+<body>
+
+<button id="musicBtn" onclick="toggleMusic()">🔊</button>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_c8c8a73467.mp3" type="audio/mpeg">
+</audio>
+
+<!-- الظرف -->
+<div class="envelope" onclick="openLetter()" id="env">
+  <div class="seal">💗</div>
+</div>
+<div class="hint">اضغط على الظرف 💌</div>
+
+<!-- الرسالة -->
+<div class="letter" id="letter">
+  <div class="letterCard" id="letterCard">
+    <h1>💌 رسالة إلى روام 💌</h1>
+    <h2>كل عام وأنتي بخير 🌸</h2>
+
+    <div class="emojiLine">🎂🎈🎁🌷🎀</div>
+
+    <p>
+      <span class="name">روام</span>، يا أجمل من عرفته 🌹
+    </p>
+
+    <p>
+      كل عام وأنتي بخير، وسنة حلوة مليانة فرح وضحك وورد وقطط 🐱🌸
+      يا رب تكون أيامك كلها مثل قلبك الطيب 😻
+    </p>
+
+    <p>
+      <b>شكراً</b> على كل الوقت الحلو اللي عشناه مع بعض ⏳💖<br>
+      على كل ضحكة، وكل لحظة حلوة، وكل ذكرى جميلة 🌷✨
+    </p>
+
+    <p>
+      <b>وأعتذر</b> عن أي لحظة زعلتك، أو أي كلمة ما كانت على قدرك 🙏🏻💔<br>
+      أنتي تستاهلي كل خير، وكل لحظة سعيدة 😊
+    </p>
+
+    <p>
+      تعرفي إنك <b>مميزة</b> وبنتيجة ممتازة في قلبي 💯❤️<br>
+      ومحد يقدر ياخذ مكانك 🌟
+    </p>
+
+    <div class="emojiLine">🌸💖🎈🐱🎉</div>
+
+    <p style="font-size:15px;color:#a1557e">
+      أتمنى لك سنة سعيدة، وكل عام وأنتي بألف خير 🌹<br>
+      يا رب تكون سنة مليانة حب ونجاح وفرح 🎂
+    </p>
+
+    <p style="font-size:17px;font-weight:bold;color:#d63384">
+      💗 كل الحب والاحترام 💗
+    </p>
+
+    <button class="closeBtn" onclick="closeLetter()">إغلاق الرسالة</button>
+  </div>
+</div>
+
+<script>
+// قلوب وزهور متطايرة
+const emojis = ['🌸','💖','🎈','🌷','⭐','🎀','💕','🐾','✨'];
+function spawnFloating(){
+  const el = document.createElement('div');
+  el.className = 'floating';
+  el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.animationDuration = (6 + Math.random()*6) + 's';
+  el.style.fontSize = (20 + Math.random()*20) + 'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 12000);
+}
+setInterval(spawnFloating, 400);
+
+// فتح الرسالة + مؤثرات
+function openLetter(){
+  document.getElementById('letter').classList.add('show');
+  // مؤثرات متناثرة
+  for(let i=0;i<30;i++){
+    setTimeout(()=>spawnSparkle(), i*30);
+  }
+  // تشغيل الموسيقى تلقائياً إذا ممكن
+  const m = document.getElementById('bgMusic');
+  m.play().then(()=>{
+    document.getElementById('musicBtn').textContent='🔊';
+    playing = true;
+  }).catch(()=>{});
+}
+
+function closeLetter(){
+  document.getElementById('letter').classList.remove('show');
+}
+
+// sparkles
+const sparkles = ['✨','💖','🌸','🎉','⭐','💫'];
+function spawnSparkle(){
+  const el = document.createElement('div');
+  el.className = 'sparkle';
+  el.textContent = sparkles[Math.floor(Math.random()*sparkles.length)];
+  const rect = document.getElementById('letterCard').getBoundingClientRect();
+  el.style.left = (rect.left + rect.width/2) + 'px';
+  el.style.top = (rect.top + rect.height/2) + 'px';
+  el.style.setProperty('--dx', (Math.random()*400-200)+'px');
+  el.style.setProperty('--dy', (Math.random()*400-200)+'px');
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1300);
+}
+
+// الموسيقى
+const music = document.getElementById('bgMusic');
+let playing = false;
+function toggleMusic(){
+  if(playing){ music.pause(); document.getElementById('musicBtn').textContent='🔇'; }
+  else { music.play().catch(()=>{}); document.getElementById('musicBtn').textContent='🔊'; }
+  playing = !playing;
+}
+</script>
+</body>
+</html>
